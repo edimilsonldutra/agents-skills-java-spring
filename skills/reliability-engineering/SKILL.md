@@ -1,6 +1,6 @@
 ---
 name: reliability-engineering
-description: Site Reliability Engineering (livro SRE do Google): SLI/SLO e error budget como ponte entre confiabilidade e velocidade de mudança, os quatro sinais de ouro (latência, tráfego, erros, saturação), monitoramento acionável (alerta, ticket ou log — nunca e-mail ruidoso), toil e o teto de 50% de trabalho operacional, gestão de incidentes com playbook, postmortem sem culpa, change management e capacity planning. Use quando definir SLO/error budget, montar alertas e dashboards de produção, investigar uma queda, lentidão ou degradação, decidir se ainda cabe lançar mais uma mudança hoje, ou reduzir trabalho manual repetitivo com automação.
+description: Site Reliability Engineering (livro SRE do Google) — SLI/SLO e error budget como ponte entre confiabilidade e velocidade de mudança, os quatro sinais de ouro (latência, tráfego, erros, saturação), monitoramento acionável (alerta, ticket ou log — nunca e-mail ruidoso), toil e o teto de 50% de trabalho operacional, gestão de incidentes com playbook, postmortem sem culpa, change management e capacity planning. Use quando definir SLO/error budget, montar alertas e dashboards de produção, investigar uma queda, lentidão ou degradação, decidir se ainda cabe lançar mais uma mudança hoje, ou reduzir trabalho manual repetitivo com automação.
 ---
 
 Antes de aplicar esta skill, leia também [`../observability/SKILL.md`](../observability/SKILL.md) (como instrumentar: Actuator, Micrometer, probes, logs), [`../resilience/SKILL.md`](../resilience/SKILL.md) (como o código se protege de falha), [`../release-management/SKILL.md`](../release-management/SKILL.md) (rollout, flags, go/no-go) e [`../technical-product-management/SKILL.md`](../technical-product-management/SKILL.md) (SLO como requisito de produto). Na AWS, veja [`../aws-observability/SKILL.md`](../aws-observability/SKILL.md) e, para escala, [`../kubernetes/SKILL.md`](../kubernetes/SKILL.md) e [`../jvm-performance/SKILL.md`](../jvm-performance/SKILL.md).
@@ -72,6 +72,7 @@ Um alerta que ninguém age vira ruído, e ruído ensina o time a **ignorar o pag
 **"Se um operador humano precisa tocar seu sistema durante a operação normal, você tem um bug."** (Carla Geisser, epígrafe do capítulo — e **"o normal muda conforme o sistema cresce"**.)
 
 **Toil** não é só "trabalho que eu não gosto de fazer" — é trabalho **ligado a rodar um serviço em produção** que bate com um ou mais destes seis traços (quanto mais traços, mais é toil):
+
 | Traço | O que significa |
 |---|---|
 | **Manual** | O tempo de **mão na massa** conta como toil mesmo que um script faça o trabalho pesado — rodar o script à mão ainda é manual |
@@ -94,15 +95,17 @@ Exemplos de automação (ligados às skills do pacote): autoscaling por fila/CPU
 O livro adapta para operação de software o **Incident Command System** usado em resposta a desastres (FEMA). Três falhas clássicas sem esse processo: **foco técnico estreito** (ninguém de fora enxerga o quadro todo), **comunicação ruim** (stakeholders no escuro) e **freelancing** (alguém aplica uma correção não combinada, por conta própria, e piora tudo).
 
 - **Quando declarar um incidente** (basta **um** "sim"): precisa envolver um **segundo time** para corrigir? A falha é **visível para o cliente**? Segue **sem solução depois de ~1 hora** de análise concentrada? **"É melhor declarar cedo e fechar como incidente simples do que montar o processo horas depois de um problema que já cresceu."**
-- **Separação recursiva de responsabilidades** — cada papel conhece seu limite e não pisa no do outro; isso dá **autonomia** (ninguém precisa "checar com todo mundo" antes de agir dentro do próprio papel). Papel sobrecarregado **delega** (ou abre um subincidente), em vez de acumular tudo:
-  | Papel | Dono de | Regra-chave |
-  |---|---|---|
-  | **Incident Command (IC)** | Estado geral, estrutura a força-tarefa, atribui responsabilidade por prioridade, remove obstáculo do Ops | Por padrão **acumula todo papel que ainda não delegou** |
-  | **Ops** | Aplica a mitigação técnica | **"O time de Ops é o único que deve alterar o sistema durante o incidente"** — ninguém mais aplica fix por conta própria |
-  | **Comunicação** | Rosto público do incidente; atualização periódica a stakeholders (sem afogá-los em detalhe técnico) | Mantém o **documento vivo** correto, se o IC não o fizer |
-  | **Planejamento** | O que sobra de operacional de longo prazo: abrir bugs, handoffs, rastrear o que divergiu do normal (para reverter depois) | Libera o Ops para focar só na mitigação |
+- **Separação recursiva de responsabilidades** — cada papel conhece seu limite e não pisa no do outro; isso dá **autonomia** (ninguém precisa "checar com todo mundo" antes de agir dentro do próprio papel). Papel sobrecarregado **delega** (ou abre um subincidente), em vez de acumular tudo.
 
-  Em time pequeno, **uma pessoa acumula papéis** — mas **mantenha a separação de pensamento**: quem mitiga não é obrigado a também estar explicando o status a todo mundo ao mesmo tempo.
+| Papel | Dono de | Regra-chave |
+|---|---|---|
+| **Incident Command (IC)** | Estado geral, estrutura a força-tarefa, atribui responsabilidade por prioridade, remove obstáculo do Ops | Por padrão **acumula todo papel que ainda não delegou** |
+| **Ops** | Aplica a mitigação técnica | **"O time de Ops é o único que deve alterar o sistema durante o incidente"** — ninguém mais aplica fix por conta própria |
+| **Comunicação** | Rosto público do incidente; atualização periódica a stakeholders (sem afogá-los em detalhe técnico) | Mantém o **documento vivo** correto, se o IC não o fizer |
+| **Planejamento** | O que sobra de operacional de longo prazo: abrir bugs, handoffs, rastrear o que divergiu do normal (para reverter depois) | Libera o Ops para focar só na mitigação |
+
+Em time pequeno, **uma pessoa acumula papéis** — mas **mantenha a separação de pensamento**: quem mitiga não é obrigado a também estar explicando o status a todo mundo ao mesmo tempo.
+
 - **Documento vivo do incidente** é **"a responsabilidade mais importante do IC"**: um único lugar, de preferência **editável simultaneamente**, atualizado em tempo real — pode ficar "bagunçado, mas tem que ser funcional". Timestamps, o que foi observado, o que foi tentado; vira o esqueleto do postmortem (escrever de memória depois perde detalhe e introduz viés). Guarde-o para a análise do postmortem.
 - **Handoff explícito** (troca de plantão, troca de fuso): o IC que sai **briefa** o que entra, atualiza o documento, e só se desliga depois de ouvir a confirmação clara — **"Agora você é o incident commander, certo?"** — e **avisa o resto do time** quem está no comando agora. Sem essa confirmação, ninguém sabe quem decide.
 - **Severidade** declarada desde o início (ex.: SEV1 = SLO violado e sem mitigação conhecida; SEV2 = degradado mas mitigado; SEV3 = risco sem impacto ainda) muda o ritmo de comunicação, não só a prioridade técnica.
