@@ -8,7 +8,7 @@
     {
       "name": "squads",
       "source": ".",
-      "description": "100 skills (Spring Boot, IA generativa / Spring AI, API, arquivos e e-mail, design docs, segurança, SOLID, padrões de projeto e complexidade cognitiva, testes, mensageria, microsserviços, CI/CD, Kubernetes, AWS, produto) e 7 agents (product manager, architect, tech lead, developer, QA, code reviewer e orquestrador)."
+      "description": "101 skills (Spring Boot, IA generativa / Spring AI, API, arquivos e e-mail, design docs, segurança, SOLID, padrões de projeto e complexidade cognitiva, testes, mensageria, microsserviços, CI/CD, Kubernetes, AWS, produto, SRE) e 8 agents (product manager, architect, tech lead, developer, QA, code reviewer, SRE e orquestrador)."
     }
   ]
 }

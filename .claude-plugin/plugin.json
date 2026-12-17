@@ -1,8 +1,8 @@
 {
   "name": "squads",
   "displayName": "Squads",
-  "description": "Construa, teste, containerize e implante aplicações Spring Boot 4 / Java 25 no padrão do pacote (flat-by-layer, sem Lombok, MapStruct, Flyway, Swagger, JWT/Cognito), com skills de IA generativa (Spring AI, RAG, tool calling), paginação, HATEOAS, versionamento de API, arquivos (upload, XLSX/CSV, PDF), e-mail, design docs para desenvolvimento orientado a especificação, segurança de aplicação (OWASP) e threat modeling, SOLID, padrões de projeto e complexidade cognitiva (CDD), testes, mensageria, microsserviços, CI/CD (GitHub Actions para AWS, GCP e Azure), Kubernetes/Argo CD, AWS e produto, e um time de agents (product manager, architect, tech lead, developer, QA, code reviewer) coordenado por um orquestrador.",
-  "version": "2.27.0",
+  "description": "Construa, teste, containerize e implante aplicações Spring Boot 4 / Java 25 no padrão do pacote (flat-by-layer, sem Lombok, MapStruct, Flyway, Swagger, JWT/Cognito), com skills de IA generativa (Spring AI, RAG, tool calling), paginação, HATEOAS, versionamento de API, arquivos (upload, XLSX/CSV, PDF), e-mail, design docs para desenvolvimento orientado a especificação, segurança de aplicação (OWASP) e threat modeling, SOLID, padrões de projeto e complexidade cognitiva (CDD), testes, mensageria, microsserviços, CI/CD (GitHub Actions para AWS, GCP e Azure), Kubernetes/Argo CD, AWS, produto e SRE (SLO/error budget, incidentes, postmortem), e um time de agents (product manager, architect, tech lead, developer, QA, code reviewer, SRE) coordenado por um orquestrador.",
+  "version": "2.28.0",
   "author": {
     "name": "edimilsonldutra"
   },
@@ -16,7 +16,8 @@
     "kubernetes",
     "aws",
     "product-management",
-    "agents"
+    "agents",
+    "sre"
   ],
   "agents": [
     "./agents/orchestrator/orchestrator.md",
@@ -25,6 +26,7 @@
     "./agents/tech-lead/tech-lead.md",
     "./agents/developer/developer.md",
     "./agents/qa/qa.md",
-    "./agents/code-reviewer/code-reviewer.md"
+    "./agents/code-reviewer/code-reviewer.md",
+    "./agents/sre/sre.md"
   ]
 }

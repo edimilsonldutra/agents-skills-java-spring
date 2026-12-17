@@ -3,7 +3,7 @@ name: resilience
 description: Resiliência em microsserviços Spring Boot — timeouts, retry com backoff e jitter (só idempotente), circuit breaker, bulkhead, rate limiter, fallback honesto, Resilience4j e os recursos nativos do Spring 7, retry storms, o que não é falha (404) e testes de falha com WireMock/Toxiproxy. Use quando proteger chamadas a dependências lentas ou instáveis.
 ---
 
-Antes de aplicar este pattern, leia também [`../code-organization/SKILL.md`](../code-organization/SKILL.md), [`../code-style/SKILL.md`](../code-style/SKILL.md), [`../microservices/SKILL.md`](../microservices/SKILL.md), [`../service-communication/SKILL.md`](../service-communication/SKILL.md) e [`../idempotency/SKILL.md`](../idempotency/SKILL.md) (retry só é seguro com operações idempotentes). Métricas e alertas: `observability`, `aws-observability`.
+Antes de aplicar este pattern, leia também [`../code-organization/SKILL.md`](../code-organization/SKILL.md), [`../code-style/SKILL.md`](../code-style/SKILL.md), [`../microservices/SKILL.md`](../microservices/SKILL.md), [`../service-communication/SKILL.md`](../service-communication/SKILL.md) e [`../idempotency/SKILL.md`](../idempotency/SKILL.md) (retry só é seguro com operações idempotentes). Métricas e alertas: `observability`, `aws-observability`; SLO/error budget e incidente: [`../reliability-engineering/SKILL.md`](../reliability-engineering/SKILL.md).
 
 # Resiliência
 

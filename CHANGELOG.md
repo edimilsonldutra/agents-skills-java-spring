@@ -2,6 +2,15 @@
 
 Mudanças notáveis do plugin `squads`. A versão é a de `.claude-plugin/plugin.json`; quem já instalou só recebe uma mudança quando ela sobe.
 
+## 2.28.0 — 2026-12-16
+
+### Novo agent `sre` e skill `reliability-engineering` (livro SRE do Google)
+- **Novo 8º agent, `sre`:** opera a aplicação em produção — define SLI/SLO e error budget, monitora os quatro sinais de ouro, triagem de incidente (mitigação antes de causa raiz), postmortem sem culpa e redução de toil; participa do go/no-go ao lado de `product-manager`, `tech-lead`, `qa` e `code-reviewer`. Só grava em `docs/sre/` e `docs/incidents/` (com confirmação); correção de código continua com o `developer`.
+- **Nova skill `reliability-engineering` (101ª skill):** verificada contra nove capítulos do livro *Site Reliability Engineering* do Google — "Introduction", "Embracing Risk" (error budget, custo não linear da confiabilidade, disponibilidade agregada × por tempo), "Service Level Objectives" (definições formais de SLI/SLO/SLA, como escolher e calibrar o alvo), "Eliminating Toil" (os seis traços que definem toil, o teto de ~50% em média por trimestre e as consequências de ignorá-lo), "Monitoring Distributed Systems" (os quatro sinais de ouro com as nuances de latência de erro e saturação como indicador antecedente, sintoma × causa, as cinco perguntas antes de alertar), "Release Engineering" (os quatro princípios, canário ajustado ao risco, config separada do binário), "Simplicity" (simplicidade como pré-requisito de confiabilidade), "Managing Incidents" (Incident Command System — separação recursiva de papéis, documento vivo, handoff explícito, quando declarar um incidente) e "Postmortem Culture" (gatilhos do postmortem, cultura sem culpa, "nenhum postmortem sem revisão"). Inclui a técnica dos **Cinco Porquês** para causa raiz. Explica com honestidade o que "monitorar 24/7" significa para um agent do Claude Code (observabilidade que nunca dorme + o agent sob demanda ou agendado via `loop`/`CronCreate`/`CronJob`), em vez de prometer um daemon contínuo que não existe.
+- **Orquestrador:** `sre` entra no time (`O time`, `Delegue só para o time`, modelo padrão `sonnet` com escalonamento a `opus` em incidente SEV1 sem causa raiz), novo pipeline **Incidente em produção / degradação** e `sre` passa a participar do pipeline de **Prontidão para lançamento**.
+- **Skills existentes:** `observability` e `resilience` linkam `reliability-engineering` para a decisão de SLO/alerta sobre as métricas que já expõem; `reliability-engineering` linka `privacy-lgpd` para nunca colar dado pessoal real em postmortem.
+- README, `docs/guide.md`, `skills/guide/SKILL.md` e o material gerado (`scripts/portable.py build`) atualizados para 101 skills e 8 agents.
+
 ## 2.27.0 — 2026-11-26
 
 ### Generics e coleções (Naftalin, Wadler e Marks)

@@ -60,7 +60,7 @@ READ_ONLY_AGENTS = {"tech-lead", "code-reviewer"}
 # O orchestrator só grava o ledger (docs/delivery/), com Write; edição continua proibida.
 ORCHESTRATOR_WRITE_TOOLS = {"Write"}
 LEDGER_DIR = "docs/delivery/"
-SPECIALISTS = {"product-manager", "architect", "tech-lead", "developer", "qa", "code-reviewer"}
+SPECIALISTS = {"product-manager", "architect", "tech-lead", "developer", "qa", "code-reviewer", "sre"}
 
 # Seções que todos os especialistas repetem palavra por palavra (um agent não consegue
 # incluir outro arquivo): qualquer diferença é deriva, não intenção.
