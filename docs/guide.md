@@ -10,8 +10,8 @@ Guia de referência do plugin `squads` para o Claude Code: instalação, configu
 
 O plugin leva para o Claude Code um padrão único de construção de APIs REST com **Java 25 e Spring Boot 4** — package layout, code style, segurança, testes, documentação e entrega — em duas camadas:
 
-- **Skills (100)** — o *como*. Cada skill documenta uma maneira específica de fazer algo: uma entity, uma migration, um teste de integração, um design doc, um pipeline. São a **fonte de verdade do padrão**: agents e o próprio Claude Code as carregam sob demanda, em vez de responder de memória.
-- **Agents (7)** — o *quem*. Especialistas com papel, permissões e formato de entrega próprios: `product-manager`, `architect`, `tech-lead`, `developer`, `qa` e `code-reviewer`, coordenados pelo `orchestrator`. Cada agent carrega as skills da sua tarefa antes de agir.
+- **Skills (101)** — o *como*. Cada skill documenta uma maneira específica de fazer algo: uma entity, uma migration, um teste de integração, um design doc, um pipeline. São a **fonte de verdade do padrão**: agents e o próprio Claude Code as carregam sob demanda, em vez de responder de memória.
+- **Agents (8)** — o *quem*. Especialistas com papel, permissões e formato de entrega próprios: `product-manager`, `architect`, `tech-lead`, `developer`, `qa`, `code-reviewer` e `sre`, coordenados pelo `orchestrator`. Cada agent carrega as skills da sua tarefa antes de agir.
 
 ```
 Você ──pede──▶ orchestrator ──delega──▶ agents especialistas ──carregam──▶ skills (o padrão)
@@ -69,7 +69,7 @@ Os passos acima instalam o **plugin completo** no Claude Code. Para as outras fe
 
 | Ferramenta | Como instalar | O que chega |
 |---|---|---|
-| Gemini CLI | `gemini extensions install https://github.com/edimilsonldutra/agents-skills-java-spring` | 100 skills descobertas automaticamente e os 7 agents como `/squads:<agent>` |
+| Gemini CLI | `gemini extensions install https://github.com/edimilsonldutra/agents-skills-java-spring` | 101 skills descobertas automaticamente e os 8 agents como `/squads:<agent>` |
 | Codex | `python scripts/portable.py install --tool codex --project <projeto>` (repositório clonado) | `.agents/skills/`, `.codex/agents/*.toml` e a seção do squads no `AGENTS.md` |
 | GitHub Copilot | `python scripts/portable.py install --tool copilot --project <projeto>` | `.agents/skills/`, `.github/agents/*.agent.md` e a seção no `.github/copilot-instructions.md` |
 | Qualquer LLM | `python scripts/portable.py install --tool generic --project <projeto>` | `.agents/skills/`, `agents/*.md` como system prompts e `AGENTS.md` |
@@ -86,7 +86,7 @@ Na pasta do projeto onde as skills vão ficar, rode:
 npx skills add edimilsonldutra/agents-skills-java-spring --skill '*'
 ```
 
-O `'*'` instala **as 100 skills de uma vez** — e é o recomendado, porque as skills se referenciam umas às outras (a `design-docs` aponta para `prd-writing` e `threat-modeling`, por exemplo) e esses links só funcionam quando todas estão instaladas lado a lado. O CLI pergunta para quais ferramentas instalar.
+O `'*'` instala **as 101 skills de uma vez** — e é o recomendado, porque as skills se referenciam umas às outras (a `design-docs` aponta para `prd-writing` e `threat-modeling`, por exemplo) e esses links só funcionam quando todas estão instaladas lado a lado. O CLI pergunta para quais ferramentas instalar.
 
 | Quero… | Comando |
 |---|---|
@@ -160,10 +160,11 @@ Cada agent tem papel, permissões e formato de entrega próprios. Todos leem `co
 | `developer` | Implementar e corrigir, com testes e build real | Código e testes | **Sempre** `code-organization` + `code-style`, e `application-security` em todo endpoint; depois a skill da área (`spring-data-jpa`, `flyway-migrations`, `bean-validation`, `exception-handling`, `swagger`, `authentication`, `maven-config`…); `aws-sdk-java` antes de qualquer AWS; `testing`, `test-patterns`, `integration-testing`. Padrões estruturais (saga, CQRS, hexagonal) **só com ADR** |
 | `qa` | Provar que funciona e achar o que quebra | Somente testes | `testing`, `test-patterns`, `integration-testing`, `test-coverage`, `application-security` (IDOR, permissão, limites); cada ameaça do threat model vira teste; a skill da área diz **o que provar** (`idempotency`, `resilience`, `contract-testing`, `localstack`, `saga-pattern`…); **cada critério Given/When/Then** de `prd-writing`/`user-stories` vira caso de teste |
 | `code-reviewer` | Revisar o diff e dar o veredito | Nada (somente leitura) | `code-organization` + `code-style`; revisa contra o design doc quando existe; para cada área do diff, usa a seção **"Regras principais"** da skill correspondente como **checklist** (violação = achado); não repete o que o CI já barra, varre atalhos (`@Disabled`, `@SuppressWarnings`, TLS desligado), limita minors/nits a 5, separa bugs pré-existentes, faz a **verificação da spec** em feature com design doc (re-executa as provas, lê as asserções, recalcula a cobertura dos conjuntos) e, na nova rodada, confere só a resolução e blockers novos (máximo de 3) |
+| `sre` | Confiabilidade em produção: definir SLO, triar incidente, reduzir toil | `docs/sre/`, `docs/incidents/` (com confirmação) | `reliability-engineering` (SLI/SLO/error budget, golden signals, toil, Incident Command System, postmortem), `observability`/`aws-observability`, `resilience`, `release-management`, `technical-product-management`, `jvm-performance`/`kubernetes` |
 
 ### Modelo de cada agent
 
-Modelos padrão: `architect` e `code-reviewer` em `opus`; `product-manager`, `tech-lead`, `developer` e `qa` em `sonnet`; `orchestrator` herda o da sessão. O orquestrador ajusta o modelo **por tarefa** (`haiku` no mecânico, `opus` no sensível ou difícil, um nível acima após falha) e, em pipelines com 3+ etapas, oferece os perfis `auto` (recomendado), `economico`, `equilibrado` e `qualidade-maxima` — salvos como `- Model profile: …` em `## Project preferences`. Tabela de custos e como sobrepor: [README → Modelos e custo](https://github.com/edimilsonldutra/agents-skills-java-spring#modelos-e-custo).
+Modelos padrão: `architect` e `code-reviewer` em `opus`; `product-manager`, `tech-lead`, `developer`, `qa` e `sre` em `sonnet`; `orchestrator` herda o da sessão. O orquestrador ajusta o modelo **por tarefa** (`haiku` no mecânico, `opus` no sensível ou difícil — inclusive um incidente SEV1 sem causa raiz conhecida —, um nível acima após falha) e, em pipelines com 3+ etapas, oferece os perfis `auto` (recomendado), `economico`, `equilibrado` e `qualidade-maxima` — salvos como `- Model profile: …` em `## Project preferences`. Tabela de custos e como sobrepor: [README → Modelos e custo](https://github.com/edimilsonldutra/agents-skills-java-spring#modelos-e-custo).
 
 ### Fluxo completo de uma feature
 
@@ -204,7 +205,8 @@ O orquestrador usa sempre **o menor pipeline que resolve**:
 | Planejamento / estimativa | *(se falta escopo)* `product-manager` → `tech-lead` | Plano |
 | Plano de testes / cobertura | `qa` | — |
 | Entender / mapear um repositório | `architect` (grava o mapa) *ou* `tech-lead` (mapa só no relatório) | Gravar o mapa |
-| Prontidão para lançamento (go/no-go) | `product-manager` + `tech-lead` + `qa` + `code-reviewer` em paralelo (só leitura) | Go/no-go é seu |
+| Incidente em produção / degradação | `sre` (triagem, mitigação, causa raiz) → *(se precisa corrigir código)* `developer` → `qa` → `code-reviewer` → `sre` (postmortem) | Mitigação em produção · gravar postmortem · commit/push |
+| Prontidão para lançamento (go/no-go) | `product-manager` + `tech-lead` + `qa` + `code-reviewer` + `sre` em paralelo (só leitura) | Go/no-go é seu |
 
 ### Regras do orquestrador
 
@@ -282,9 +284,9 @@ Skills que os agents carregam e que também podem ser usadas diretamente (pedido
 | `cognitive-complexity` | `/squads:cognitive-complexity` | Complexidade cognitiva por classe com **Cognitive-Driven Development**: o time combina num `cdd.json` o que conta como ponto (desvio, loop, `catch`, operador lógico, tipo do projeto, lambda) e o teto por classe; a contagem sai com `arquivo:linha`, comparada com a base do PR, e cada violação vem com uma extração que de fato tira pontos da classe. Traz um modelo de `cdd.json` calibrado para o layout do pacote. | "Meça a complexidade cognitiva das classes alteradas nesta branch." |
 | `design-patterns` | `/squads:design-patterns` | Os 23 padrões do GoF no Java 25 + Spring (o que o Spring e o Java já fazem, o que usar e o que é raro), os princípios e as causas de reprojeto, Strategy, Factory Method × Abstract Factory, Adapter, Proxy/AOP, Observer, State, Command, Composite, Mediator, Visitor como `switch` sobre `sealed`, Specification, onde o Spring já os usa, a armadilha da auto-invocação e os anti-padrões. | "Qual padrão usar para calcular multas diferentes por tipo de sócio?" |
 
-**Java/Spring Boot, Kubernetes e AWS (16 skills)**
+**Java/Spring Boot, Kubernetes e AWS (17 skills)**
 
-*Usadas por:* `developer` (implementar), `architect` (escolher plataforma, cache, Redis/Valkey, identidade, IA/RAG), `code-reviewer` (checklists de segurança, IA, Redis, Docker, Kubernetes, CI) e `tech-lead`; `qa` usa `testing`, `authentication`, `redis`, `spring-ai` e `jvm-performance`.
+*Usadas por:* `developer` (implementar), `architect` (escolher plataforma, cache, Redis/Valkey, identidade, IA/RAG), `code-reviewer` (checklists de segurança, IA, Redis, Docker, Kubernetes, CI) e `tech-lead`; `qa` usa `testing`, `authentication`, `redis`, `spring-ai` e `jvm-performance`; `sre` é o dono de `reliability-engineering` e usa `observability`/`aws-observability`, `jvm-performance` e `kubernetes` para diagnosticar.
 
 | Skill | Comando | Descrição | Exemplo de prompt |
 |---|---|---|---|
@@ -297,6 +299,7 @@ Skills que os agents carregam e que também podem ser usadas diretamente (pedido
 | `jvm-performance` | `/squads:jvm-performance` | Tuning da JVM em container, pool de conexões, queries, startup com AOT Cache (Project Leyden), diagnóstico e teste de carga. | "A API está lenta e o pod leva OOMKilled. Me ajude a investigar." |
 | `spring-ai` | `/squads:spring-ai` | Integração de LLMs e IA generativa com Spring AI: `ChatClient`, structured outputs com records, defesa contra prompt injection, `@Tool` com autorização por objeto, RAG no PostgreSQL (`pgvector`) com filtro por tenant, redação de PII, métricas Micrometer GenAI e testes determinísticos. | "Adicione um assistente de recomendação de livros com RAG no pgvector e tool calling seguro." |
 | `observability` | `/squads:observability` | Actuator, health probes (liveness/readiness), métricas Micrometer/Prometheus, tracing e logs JSON. | "Adicione health checks e métricas a este projeto." |
+| `reliability-engineering` | `/squads:reliability-engineering` | Site Reliability Engineering (livro SRE do Google): SLI/SLO e error budget, os quatro sinais de ouro, alertas acionáveis (alerta/ticket/log), toil e o teto de 50%, gestão de incidentes com Incident Command System e Cinco Porquês, postmortem sem culpa, change management e capacity planning. | "Defina o SLO de disponibilidade do serviço de empréstimos e o orçamento de erro do mês." |
 | `docker-and-docker-compose` | `/squads:docker-and-docker-compose` | Dockerfile (simples ou multi-stage com layers), usuário não-root, e docker-compose com o database. | "Dockerize este projeto com o MySQL." |
 | `kubernetes` | `/squads:kubernetes` | Manifests de Deployment, Service, Ingress, HPA, PDB, probes, secrets, Kustomize e troubleshooting. | "Crie os manifests do Kubernetes para este projeto." |
 | `helm-charts` | `/squads:helm-charts` | Chart Helm com values por ambiente, `--atomic` upgrade e rollback. | "Transforme estes manifests em um Helm chart." |
@@ -380,7 +383,7 @@ Complementam as skills `aws-eks`, `aws-rds-secrets-manager`, `aws-s3-sqs`, `aws-
 
 **Produto: skills do perfil de PM (13 skills)**
 
-*Usadas por:* `product-manager` (todas); `architect`, `tech-lead` e `qa` participam de `requirements-engineering` (consenso de escopo, verificação e rastreabilidade) e consomem `prd-writing` e `user-stories` (critérios de aceite → design doc, tarefas e casos de teste); `release-management` e `privacy-lgpd` são usadas pelos 7 agents. São skills de **processo e documento** (sem código): trazem templates, critérios e os erros a evitar. **Nenhuma delas inventa dados** — números e pesquisa vêm de fontes reais; o resto é marcado como hipótese.
+*Usadas por:* `product-manager` (todas); `architect`, `tech-lead` e `qa` participam de `requirements-engineering` (consenso de escopo, verificação e rastreabilidade) e consomem `prd-writing` e `user-stories` (critérios de aceite → design doc, tarefas e casos de teste); `release-management` e `privacy-lgpd` são usadas pelos 8 agents. São skills de **processo e documento** (sem código): trazem templates, critérios e os erros a evitar. **Nenhuma delas inventa dados** — números e pesquisa vêm de fontes reais; o resto é marcado como hipótese.
 
 | Skill | Comando | Descrição | Exemplo de prompt |
 |---|---|---|---|
@@ -424,7 +427,7 @@ Complementam a skill `testing` (unit e slice). *Usadas por:* `qa` (o dono do tem
 | `refactoring` | `/squads:refactoring` | Refatoração segura: rede de segurança (characterization tests), passos pequenos e verdes, catálogo de smells → refatoração, Parallel Change/Strangler/expand → contract e como revisar o PR. | "Refatore o `LoanService` sem mudar o comportamento." |
 | `backlog-refinement` | `/squads:backlog-refinement` | Sessão de refinamento de backlog: preparação, roteiro de 60 min, DoR estendida (privacidade, NFRs, contrato, migration, rollout, métricas), Example Mapping, fatiamento, estimativa e card refinado. Também usada pelo agent `product-manager`. | "Refine estes 5 itens do topo do backlog." |
 
-**Total: 100 skills, todas neste plugin.** Na dúvida sobre qual usar, pergunte à skill `guide` — ela lê o que está realmente instalado e indica a skill certa para cada necessidade.
+**Total: 101 skills, todas neste plugin.** Na dúvida sobre qual usar, pergunte à skill `guide` — ela lê o que está realmente instalado e indica a skill certa para cada necessidade.
 
 ---
 

@@ -3,7 +3,7 @@ name: observability
 description: Observabilidade no Spring Boot 4 — Actuator em porta separada, liveness × readiness, métricas Micrometer e Prometheus, métricas e health indicators customizados, tracing OpenTelemetry, logs JSON com trace id e o que monitorar (RED/USE). Use quando adicionar health checks, métricas, tracing ou logs estruturados; é a base das probes do Kubernetes.
 ---
 
-Antes de aplicar este pattern, leia também [`../code-organization/SKILL.md`](../code-organization/SKILL.md) e [`../code-style/SKILL.md`](../code-style/SKILL.md) para as preferências do projeto, o package layout base e as convenções de code style.
+Antes de aplicar este pattern, leia também [`../code-organization/SKILL.md`](../code-organization/SKILL.md) e [`../code-style/SKILL.md`](../code-style/SKILL.md) para as preferências do projeto, o package layout base e as convenções de code style. Esta skill decide **como instrumentar**; [`../reliability-engineering/SKILL.md`](../reliability-engineering/SKILL.md) decide **o que vale alertar** (SLO, error budget, os quatro sinais de ouro) com essas métricas.
 
 # Observability
 

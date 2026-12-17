@@ -2,7 +2,7 @@
 """Leva o squads para fora do Claude Code: Gemini CLI, Codex, GitHub Copilot e qualquer LLM.
 
 As skills já estão no formato aberto Agent Skills (SKILL.md) e são lidas de `.agents/skills/`
-pelas três ferramentas. Este script gera, a partir de `agents/*/*.md`, os 7 agents no formato
+pelas três ferramentas. Este script gera, a partir de `agents/*/*.md`, os 8 agents no formato
 de cada ferramenta (trocando o que é específico do Claude Code) e o arquivo de contexto, e
 instala tudo num projeto.
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
-AGENT_ORDER = ["orchestrator", "product-manager", "architect", "tech-lead", "developer", "qa", "code-reviewer"]
+AGENT_ORDER = ["orchestrator", "product-manager", "architect", "tech-lead", "developer", "qa", "code-reviewer", "sre"]
 # O orchestrator só grava o ledger (docs/delivery/); como o sandbox do Codex não restringe
 # por pasta, ele fica somente leitura lá e cai no bloco Retomada se a gravação falhar.
 READ_ONLY = {"orchestrator", "tech-lead", "code-reviewer"}
