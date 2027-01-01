@@ -39,6 +39,7 @@ Monte de **50 a 100 perguntas** antes de otimizar qualquer coisa, cada uma com a
 - resposta em tabela e resposta que depende de dois trechos;
 - a mesma pergunta em **datas diferentes**, se houver versões;
 - perguntas **sem resposta** no acervo (o certo é recusar);
+- perguntas com **trecho quase igual e errado** no acervo: a mesma regra em outra API, versão ou tipo de participante;
 - perguntas sobre documento que o usuário não pode ver.
 
 O LLM pode sugerir perguntas; quem **valida** é uma pessoa que conhece o assunto. Formato, métricas e código: [`references/evaluation.md`](references/evaluation.md).
@@ -76,6 +77,7 @@ Há dois casos, e a escolha errada produz resposta errada **com citação corret
 | O que valia em uma data (norma, contrato, auditoria, análise de chamado) | **Mantenha** as versões, feche a vigência da antiga e filtre pela **data do fato** |
 
 - Guarde `effectiveFrom`/`effectiveTo` como **inteiro `yyyyMMdd`**, com intervalo semiaberto (`from <= data < to`) e `99991231` para "sem fim".
+- **Vigência e registro são datas diferentes.** Guarde também **quando o sistema soube** da mudança (`recorded_at`), em histórico que só recebe linhas novas: é o que explica por que uma resposta antiga usou a regra que usou.
 - **Data de publicação não é data de vigência.** Se o documento não informar a vigência, marque para revisão humana; não deduza.
 - A data de referência vem da requisição validada no Java. Se a pergunta depende da data e ela não veio, **pergunte**; não assuma hoje em silêncio.
 - Teste: duas versões do mesmo artigo, uma pergunta em cada data, cada uma trazendo só a versão certa.
@@ -94,6 +96,7 @@ Evolua **um passo por vez, medindo cada um** no mesmo conjunto:
 Regras:
 - **O filtro de acesso e de vigência vale nas duas buscas.** Filtrar só a vetorial vaza documento pela textual.
 - **Filtro obrigatório ausente falha fechado:** sem `tenantId` ou data exigida, lance exceção em vez de buscar em tudo.
+- **Trecho parecido engana mais que trecho irrelevante**, e o reranking não resolve: ele também premia a semelhança. Quando a pergunta identifica a API e a versão, filtre por elas nas duas buscas, sem excluir os documentos gerais, que não têm esses campos; quando não identifica, pergunte ou mostre de qual API é cada trecho.
 - `similarityThreshold` depende do modelo de embedding: calibre no conjunto, não copie `0.75`.
 - O full-text do PostgreSQL (`ts_rank_cd`) **não é BM25**. Serve bem como começo; Elasticsearch/OpenSearch só com número que justifique (`architect`).
 - HNSW no pgvector vai até **2000 dimensões** com o tipo `vector`; confira a dimensão do modelo antes da migration.
@@ -115,6 +118,7 @@ var advisor = RetrievalAugmentationAdvisor.builder()
 ```
 
 - **Sem contexto, sem resposta:** `allowEmptyContext(false)` é o padrão; mantenha. "Não encontrei na documentação" é resposta correta e precisa de teste.
+- **Trecho recuperado não é contexto suficiente.** Antes de gerar, verifique se os trechos respondem **tudo** o que foi perguntado; se não, devolva "inconclusivo" com a lista do que falta. Primeiro as checagens em código (há trecho? há data, API e versão?), depois um veredito binário do modelo. Código e medição: [`references/evaluation.md`](references/evaluation.md#contexto-suficiente).
 - **Citação conferida em Java:** peça saída estruturada com a resposta e os ids dos trechos usados; descarte id que **não estava** entre os recuperados e monte título, versão e link a partir dos metadados. Nunca exiba link escrito pelo modelo.
 - **Mostre o trecho literal** ao lado da resposta: quem decide precisa conferir sem abrir o documento.
 - **Conflito entre trechos:** mostre os dois, com versão e vigência; não deixe o modelo escolher calado.
@@ -128,7 +132,8 @@ var advisor = RetrievalAugmentationAdvisor.builder()
 | Camada | Métrica | Se está ruim, mexa em |
 |---|---|---|
 | Ingestão | arquivos com falha, tabelas perdidas, chunks órfãos | leitor, chunking |
-| Busca | **recall@k** (principal), MRR, precision@k | chunking, metadados, híbrida, reranking |
+| Busca | **recall@k** (principal), MRR, precision@k, trechos enganosos no top k | chunking, metadados, filtros, híbrida, reranking |
+| Contexto | suficiência: liberou sem ter tudo × bloqueou tendo | busca, critérios da checagem |
 | Geração | fidelidade ao contexto, citação correta, recusa correta | prompt, número de trechos, modelo |
 | Sistema | p95 por etapa, custo por pergunta, erro do provedor | cache, `topK`, modelo menor |
 
@@ -141,7 +146,7 @@ var advisor = RetrievalAugmentationAdvisor.builder()
 
 ## 9. O que deixar para depois
 
-- **Grafo de conhecimento / GraphRAG:** só quando a avaliação mostrar falha recorrente em perguntas com várias relações e houver dono para manter o grafo. Antes, resolva referência cruzada com uma tabela `document_reference`.
+- **Grafo de conhecimento / GraphRAG:** só quando a avaliação mostrar falha recorrente em perguntas com várias relações e houver dono para manter o grafo. Antes, resolva referência cruzada com uma tabela `document_reference`, separando a referência confirmada da sugerida. O grafo também custa: extração, manutenção e perda das ressalvas do texto, que em norma costumam decidir a resposta.
 - **RAG com agent** (o modelo busca várias vezes): mais latência, custo e difícil de depurar; exige limite de iterações.
 - **Banco vetorial dedicado:** só com medida mostrando que o pgvector não atende.
 - **Fine-tuning:** ajusta forma, não é o caminho para conhecimento que muda.
@@ -155,7 +160,8 @@ var advisor = RetrievalAugmentationAdvisor.builder()
 - **ID UUID determinístico**, `contentHash` e remoção de chunk órfão: reprocessar não duplica nem deixa lixo.
 - **Vigência explícita:** pergunta sobre data passada filtra pela data do fato; versão antiga só é apagada se ninguém precisar dela.
 - **Filtro de acesso e de vigência nas duas buscas**, montado no servidor, falhando fechado.
-- **Citação validada em Java** contra os trechos recuperados; sem trecho, o sistema recusa.
+- **Citação validada em Java** contra os trechos recuperados; sem trecho, o sistema recusa; com trecho insuficiente, responde "inconclusivo" e diz o que falta.
+- **Referência extraída por IA é sugestão** até uma pessoa confirmar: não fecha vigência nem entra como fato.
 - **Um passo por vez:** base → híbrida → reranking → reescrita, cada um mantido só se melhorar a métrica.
 - **Dado pessoal mascarado antes do embedding** e conteúdo de documento tratado como dado, nunca instrução.
 - **CI sem chamada paga**; avaliação com modelo real separada e com custo avisado.
@@ -163,4 +169,5 @@ var advisor = RetrievalAugmentationAdvisor.builder()
 ## Referências
 
 - Ofer Mendelevitch e Forrest Sheng Bao, *Hands-On RAG for Production* (O'Reilly, 2026) — base conceitual de chunking, busca em duas etapas, modos de falha, avaliação e revisão humana. Consultado em parte. **Divergência deliberada:** o livro recomenda remover a versão antiga do documento; aqui isso só vale quando ninguém pergunta sobre o passado (seção 5).
+- Anthony Alcaraz e Sam Julien, *Agentic GraphRAG* (O'Reilly, 2026) — trecho parecido que engana, contexto suficiente, separação entre dado confiável e extraído e registro das duas datas. Consultado em parte; a arquitetura de grafo do livro não é adotada aqui (seção 9).
 - [Spring AI — RAG](https://docs.spring.io/spring-ai/reference/rag/index.html), [módulos](https://docs.spring.io/spring-ai/reference/rag/modules.html), [pgvector](https://docs.spring.io/spring-ai/reference/integrations/vector-stores/pgvector.html) e [avaliadores](https://docs.spring.io/spring-ai/reference/evaluation/evaluators.html).

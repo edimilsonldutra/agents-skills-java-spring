@@ -258,3 +258,4 @@ Com Testcontainers (`pgvector/pgvector`) e `EmbeddingModel` falso de dimensão f
 4. Sem `RagScope` no contexto, a busca lança exceção.
 5. Pergunta só com stopwords ou pontuação não gera erro de SQL.
 6. Reprocessar o mesmo documento não muda a contagem de linhas.
+7. Duas APIs com texto quase igual: com a API informada, só vem a dela **e** a norma geral, sem `apiName`, continua vindo (se o `RagScope` tiver esse filtro).
