@@ -91,7 +91,7 @@ Quando o diff toca uma destas áreas, **carregue o `SKILL.md` correspondente** (
 | Concorrência | `concurrency` | Lock em memória com múltiplas réplicas, estado mutável em singleton, `ConcurrentHashMap` com `null`, `@Async`/`CompletableFuture` sem executor/timeout |
 | Features modernas de Java | `java-modern-features` | Record em entity/DTO do pacote ou com coleção sem `copyOf`, `getFirst()` sem checar vazio, `Optional.get()`/parâmetro, preview em produção, virtual threads sem dimensionar pool |
 | Chamada a outro serviço | `service-communication`, `resilience` | Sem timeout, retry não idempotente ou em múltiplas camadas, `404` abrindo breaker, rede dentro de `@Transactional`, `RestClient` fora do builder |
-| Integração com LLM, RAG ou `@Tool` | `spring-ai` | Chamada à IA dentro de `@Transactional`, `userId`/`tenantId` aceito do modelo na `@Tool` ou sem filtro no `VectorStore`, prompt concatenado, PII logado no prompt, falta de timeout/rate limit |
+| Integração com LLM, RAG ou `@Tool` | `spring-ai` (RAG completo: também `rag-engineering`) | Chamada à IA dentro de `@Transactional`, `userId`/`tenantId` aceito do modelo na `@Tool` ou sem filtro no `VectorStore`, prompt concatenado, PII logado no prompt, falta de timeout/rate limit |
 | `POST`/consumer repetível | `idempotency` | Duplicata gerando duplo efeito, chave sem escopo por cliente ou sem hash do payload |
 | Publicação de evento | `transactional-outbox`, `messaging` | Dual write, falta de idempotência/DLQ, PII/entity no evento, violação de escritor único ou tópico misturado |
 | Kafka / RabbitMQ / SQS / SNS / JMS | `kafka`, `rabbitmq`, `aws-sns-sqs`, `activemq-artemis` | `trusted.packages=*`, serialização Java, falta de `ErrorHandlingDeserializer`/DLQ, usuário default |
