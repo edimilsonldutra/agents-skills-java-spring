@@ -2,6 +2,14 @@
 
 Mudanças notáveis do plugin `squads`. A versão é a de `.claude-plugin/plugin.json`; quem já instalou só recebe uma mudança quando ela sobe.
 
+## 2.29.0 — 2026-12-31
+
+### Novo agent `rag-engineer` e skill `rag-engineering`
+- **Novo 9º agent, `rag-engineer`:** projeta, constrói, mede e corrige RAG sobre documentos. Para no desenho e espera aprovação antes de codar, pede aval antes de gastar com embedding ou avaliação e só altera o módulo de RAG, seus testes e `docs/rag/`.
+- **Nova skill `rag-engineering` (102ª skill):** levantamento e amostra, chunking por estrutura, versão e vigência, ingestão idempotente, busca híbrida (`pgvector` + full-text do PostgreSQL com RRF), reranking, citação conferida em Java, conjunto de avaliação, recall@k/MRR e gate de regressão, com `references/` de busca híbrida, avaliação e documentação normativa. Base conceitual: *Hands-On RAG for Production* (Mendelevitch e Bao, O'Reilly, 2026), consultado em parte; diverge dele ao manter versões antigas quando a pergunta é sobre uma data passada. APIs conferidas no código do Spring AI 2.1.1.
+- `spring-ai` fica com o RAG mínimo e aponta para `rag-engineering`; `orchestrator` ganha o pipeline de RAG; `developer`, `qa`, `tech-lead` e `code-reviewer` citam a skill nova.
+- Eval `rag-documentacao-normativa` (gatilho de `rag-engineering`). Ainda não executado.
+
 ## 2.28.0 — 2026-12-16
 
 ### Novo agent `sre` e skill `reliability-engineering` (livro SRE do Google)

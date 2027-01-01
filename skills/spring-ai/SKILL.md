@@ -1,6 +1,6 @@
 ---
 name: spring-ai
-description: Integração de LLMs e IA generativa no backend com Spring AI e Spring Boot 4 — ChatClient, structured outputs com records, defesa contra prompt injection, tool calling seguro com autorização por objeto, RAG com PostgreSQL pgvector e filtro por tenant, resiliência, redação de PII (LGPD), observabilidade Micrometer GenAI e testes determinísticos. Use quando integrar modelos de linguagem (OpenAI, Anthropic, Bedrock, Gemini, Ollama), construir busca semântica/RAG ou expor ferramentas de negócio para um LLM.
+description: Integração de LLMs e IA generativa no backend com Spring AI e Spring Boot 4 — ChatClient, structured outputs com records, defesa contra prompt injection, tool calling seguro com autorização por objeto, RAG com PostgreSQL pgvector e filtro por tenant, resiliência, redação de PII (LGPD), observabilidade Micrometer GenAI e testes determinísticos. Use quando integrar modelos de linguagem (OpenAI, Anthropic, Bedrock, Gemini, Ollama), construir busca semântica/RAG ou expor ferramentas de negócio para um LLM. Para projetar, avaliar ou melhorar um RAG completo, use rag-engineering.
 ---
 
 Antes de gerar código, leia [`../code-organization/SKILL.md`](../code-organization/SKILL.md) (layout e preferências) e [`../code-style/SKILL.md`](../code-style/SKILL.md) (sem Lombok, injeção por construtor). A linha **Spring AI 2.x** (compatível com Spring Boot 4 / Spring Framework 7) evolui rápido: confirme coordenadas de starter, BOM e properties no projeto com [`../library-docs/SKILL.md`](../library-docs/SKILL.md) antes de fixar versões. Combine sempre com [`../application-security/SKILL.md`](../application-security/SKILL.md), [`../privacy-lgpd/SKILL.md`](../privacy-lgpd/SKILL.md), [`../resilience/SKILL.md`](../resilience/SKILL.md), [`../observability/SKILL.md`](../observability/SKILL.md) e [`../testing/SKILL.md`](../testing/SKILL.md).
@@ -164,6 +164,8 @@ public class MemberLoanTools {
 ---
 
 ## 6. RAG com PostgreSQL `pgvector` e filtro obrigatório de acesso
+
+Esta seção é o mínimo seguro. Para documentação grande, normativa ou versionada, busca híbrida, citação e avaliação, use [`../rag-engineering/SKILL.md`](../rag-engineering/SKILL.md).
 
 Se o projeto já usa PostgreSQL, prefira **`pgvector` gerenciado pelo Flyway** antes de introduzir um banco vetorial dedicado (`architect`):
 

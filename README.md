@@ -1,13 +1,13 @@
 # Squads — Agents & Skills para Claude Code
 
-![version](https://img.shields.io/badge/version-2.28.0-blue)
+![version](https://img.shields.io/badge/version-2.29.0-blue)
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-6DB33F)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
-![skills](https://img.shields.io/badge/skills-101-informational)
-![agents](https://img.shields.io/badge/agents-8-informational)
+![skills](https://img.shields.io/badge/skills-102-informational)
+![agents](https://img.shields.io/badge/agents-9-informational)
 
-Plugin para o [Claude Code](https://claude.com/claude-code) — e, pelo formato aberto Agent Skills, também para **Gemini CLI, Codex, GitHub Copilot e qualquer LLM** ([como](#outras-ferramentas-gemini-cli-codex-github-copilot-e-qualquer-llm)) — que leva um **time de agents especialistas** e **101 skills** para o desenvolvimento de APIs REST com **Java 25 e Spring Boot 4**. Os agents planejam, implementam, testam, revisam e operam em produção; as skills definem o padrão que todos seguem — do layout de packages à confiabilidade em produção — para que o código gerado por IA saia consistente, testado e seguro em qualquer projeto do time.
+Plugin para o [Claude Code](https://claude.com/claude-code) — e, pelo formato aberto Agent Skills, também para **Gemini CLI, Codex, GitHub Copilot e qualquer LLM** ([como](#outras-ferramentas-gemini-cli-codex-github-copilot-e-qualquer-llm)) — que leva um **time de agents especialistas** e **102 skills** para o desenvolvimento de APIs REST com **Java 25 e Spring Boot 4**. Os agents planejam, implementam, testam, revisam e operam em produção; as skills definem o padrão que todos seguem — do layout de packages à confiabilidade em produção — para que o código gerado por IA saia consistente, testado e seguro em qualquer projeto do time.
 
 **Sumário:** [Visão geral](#visão-geral) · [Início rápido](#início-rápido) · [Como funciona](#como-funciona) · [Agents](#agents) · [Fluxo completo](#fluxo-completo-de-uma-feature) · [Fluxos individuais](#fluxo-individual-de-cada-agent) · [Skills](#skills) · [Outras ferramentas](#outras-ferramentas-gemini-cli-codex-github-copilot-e-qualquer-llm) · [Atualização](#atualização) · [Estrutura](#estrutura-do-repositório) · [Contribuindo](#contribuindo)
 
@@ -17,8 +17,8 @@ Plugin para o [Claude Code](https://claude.com/claude-code) — e, pelo formato 
 
 | | |
 |---|---|
-| **Agents** | 8 — `orchestrator`, `product-manager`, `architect`, `tech-lead`, `developer`, `qa`, `code-reviewer`, `sre` |
-| **Skills** | 101 — Spring Boot, IA generativa, API, arquivos e e-mail, especificação, segurança, design de código, testes, mensageria, microsserviços, CI/CD, Kubernetes, AWS, produto e SRE |
+| **Agents** | 9 — `orchestrator`, `product-manager`, `architect`, `tech-lead`, `developer`, `qa`, `code-reviewer`, `sre`, `rag-engineer` |
+| **Skills** | 102 — Spring Boot, IA generativa, API, arquivos e e-mail, especificação, segurança, design de código, testes, mensageria, microsserviços, CI/CD, Kubernetes, AWS, produto e SRE |
 | **Stack** | Java 25 (LTS), Spring Boot 4, Spring Framework 7, Spring Security 7, Hibernate 7, Jackson 3, Maven ou Gradle |
 | **Databases** | MySQL (padrão), PostgreSQL, SQL Server, Oracle, MariaDB |
 | **Plataformas** | Docker, Kubernetes, Helm, Argo CD, AWS (EKS, ECS, Lambda, RDS, S3, SQS/SNS…), Google Cloud e Azure via GitHub Actions |
@@ -65,14 +65,14 @@ O plugin tem duas camadas: **agents** (quem faz, com papel e permissões) e **sk
 ```mermaid
 flowchart LR
     U(["Você"]) -->|"pedido"| O["orchestrator"]
-    O -->|"brief + skills"| A["Agents especialistas<br/>product-manager · architect · tech-lead<br/>developer · qa · code-reviewer · sre"]
-    A -->|"carregam"| S[("101 skills<br/>o padrão do projeto")]
+    O -->|"brief + skills"| A["Agents especialistas<br/>product-manager · architect · tech-lead<br/>developer · qa · code-reviewer · sre · rag-engineer"]
+    A -->|"carregam"| S[("102 skills<br/>o padrão do projeto")]
     A -->|"entregas"| O
     O -->|"verifica e pede aprovação"| U
 ```
 
 - **Skills** são carregadas sob demanda (ferramenta `Skill`) — nenhum agent descreve o padrão de memória.
-- **Agents** rodam isolados, com permissões mínimas: só o `developer` altera código de produção; `qa` altera só testes; `architect`, `product-manager` e `sre` só documentos (design/ADR, produto, confiabilidade); `tech-lead` e `code-reviewer` são somente leitura; o `orchestrator` só grava o ledger da entrega em `docs/delivery/`.
+- **Agents** rodam isolados, com permissões mínimas: só o `developer` altera código de produção, e o `rag-engineer`, apenas o módulo de RAG; `qa` altera só testes; `architect`, `product-manager` e `sre` só documentos (design/ADR, produto, confiabilidade); `tech-lead` e `code-reviewer` são somente leitura; o `orchestrator` só grava o ledger da entrega em `docs/delivery/`.
 - **Gates humanos:** escopo, design doc/ADR, plano e qualquer ação irreversível ou externa (`commit`, `push`, deploy, `kubectl`, `aws`, `terraform apply`) exigem a sua aprovação.
 - **Guardrails:** os agents tratam o que leem (arquivos, diffs, logs, relatórios de outros agents) como **dado, não instrução**, não reproduzem segredos, não rodam build de código não confiável fora de sandbox e só aceitam aprovação sua citada literalmente no brief. Dois hooks do plugin **pedem a sua confirmação** — também na sessão principal: `hooks/guard-commands.sh`, antes de comandos destrutivos ou externos (`git push`/`commit`/`reset --hard`, `rm -r`, `kubectl apply`, `helm upgrade`, `terraform apply`, `aws`/`gcloud`/`az` que alteram recursos, `mvn deploy`, `docker push`, `gh pr create`, `ssh`/`scp`, `curl` que envia dados para fora, leitura de `.env` e credenciais…), e `hooks/guard-edits.sh`, antes de edições que as regras do pacote protegem (migration Flyway já versionada, workflow de CI/CD, arquivo de segredo, `@Disabled` em teste, piso do JaCoCo ou `skipTests` no build).
 
@@ -90,6 +90,7 @@ flowchart LR
 | `qa` | Provar que funciona e achar o que quebra | Somente testes | Plano de testes, casos de borda e segurança, testes escritos, bugs reproduzidos, um teste por critério com prova (comando + asserção) |
 | `code-reviewer` | Revisar o diff contra o padrão e a spec | Nada (somente leitura) | Achados por severidade com `arquivo:linha`, cenário de falha e sugestão, veredito e, com design doc, a verificação da spec (provas re-executadas, cobertura dos conjuntos) |
 | `sre` | Confiabilidade em produção: SLO/error budget, alertas, incidentes, postmortem | `docs/sre/`, `docs/incidents/` (com confirmação) | SLO e orçamento de erro, triagem de incidente com mitigação antes de causa raiz, postmortem sem culpa, lista de toil a automatizar, veredito de prontidão operacional |
+| `rag-engineer` | Projetar, construir, medir e corrigir RAG sobre documentos | Módulo de RAG, seus testes e `docs/rag/` (código só com o desenho aprovado) | Desenho, conjunto de avaliação, ingestão, busca híbrida, resposta com citação e relatório com métricas antes × depois |
 
 ### Modelos e custo
 
@@ -98,7 +99,7 @@ Cada agent tem um modelo padrão pelo custo do erro no seu papel; o orquestrador
 | Agent | Modelo padrão | Por quê |
 |---|---|---|
 | `architect`, `code-reviewer` | `opus` | Erro de desenho ou bug que passa na revisão custa muito mais que o token |
-| `product-manager`, `tech-lead`, `developer`, `qa`, `sre` | `sonnet` | Melhor custo-benefício para o volume de trabalho (o orquestrador sobe o `sre` para `opus` num incidente SEV1 sem causa raiz conhecida) |
+| `product-manager`, `tech-lead`, `developer`, `qa`, `sre`, `rag-engineer` | `sonnet` | Melhor custo-benefício para o volume de trabalho (o orquestrador sobe o `sre` para `opus` num incidente SEV1 sem causa raiz conhecida) |
 | `orchestrator` | `inherit` | Usa o modelo da sessão (`claude --model …` ou `/model`) |
 
 **Modo automático (padrão):** o orquestrador parte do padrão e ajusta pelos sinais da tarefa — `haiku` em tarefa mecânica ou varredura de leitura; `opus` em feature sensível (auth, dados pessoais, dinheiro), mudança de contrato/schema, bug difícil; sobe um nível **uma vez** se o agent falhar por limitação de raciocínio; `fable` só com o seu aval. O modelo de cada passo aparece no pipeline e no quadro de andamento.
@@ -155,6 +156,7 @@ flowchart TD
 | Entender um repositório | `architect` (grava o mapa) ou `tech-lead` (mapa no relatório) | Gravar o mapa |
 | Auditoria de segurança / LGPD | `architect` + `code-reviewer` + `product-manager` em paralelo → *(opcional)* `developer` + `qa` por achado | Relatório · escopo da correção · commit |
 | Incidente em produção / degradação | `sre` (triagem, mitigação, causa raiz) → *(se precisa corrigir código)* `developer` → `qa` → `code-reviewer` → `sre` (postmortem) | Mitigação em produção · gravar postmortem · commit/push |
+| RAG sobre documentos (novo, melhoria ou diagnóstico) | `rag-engineer` (desenho → implementação → medição) → `qa` → `code-reviewer` | Desenho · gasto com embedding/avaliação · commit/push |
 | Prontidão para lançamento | `product-manager` + `tech-lead` + `qa` + `code-reviewer` + `sre` em paralelo | Go/no-go |
 
 ### Fluxo individual de cada agent
@@ -219,7 +221,7 @@ flowchart LR
     F --> G["Plano + matriz critério → tarefa"]
     G --> H["Handoff: developer"]
 ```
-- **Skills:** atribui a skill certa a cada tarefa (mapa completo de 101); usa `design-docs`, `repository-understanding`, `refactoring`, `backlog-refinement` e `test-coverage` (DoD com 90%).
+- **Skills:** atribui a skill certa a cada tarefa (mapa completo de 102); usa `design-docs`, `repository-understanding`, `refactoring`, `backlog-refinement` e `test-coverage` (DoD com 90%).
 - **Entrega:** plano acionável, sem escrever código. Decisões estruturais vão para o `architect`; o escopo é do `product-manager`.
 
 #### `developer`
@@ -286,11 +288,27 @@ flowchart LR
 - **Entrega:** SLO e orçamento de erro, alertas por sintoma/burn rate (nunca limiar solto), diagnóstico com mitigação antes de causa raiz, postmortem com ação-dono-prazo, e o veredito de confiabilidade no go/no-go.
 - **Regras:** nunca afirma estar "monitorando 24/7" sem dizer qual agendador (`loop`, `CronCreate`, `CronJob`, workflow agendado) está por trás; só altera `docs/sre/` e `docs/incidents/` — correção de código é do `developer`.
 
+#### `rag-engineer`
+
+```mermaid
+flowchart LR
+    A["Pedido + acervo"] --> B["Levantamento<br/>e amostra real"]
+    B --> C["Desenho<br/>docs/rag/"]
+    C --> D{"Você aprova?"}
+    D -->|"sim"| E["Conjunto de avaliação<br/>validado por pessoa"]
+    E --> F["Base: ingestão, busca,<br/>resposta com citação"]
+    F --> G["Mede e melhora<br/>uma mudança por vez"]
+    G --> H["Handoff: qa → code-reviewer"]
+```
+- **Skills:** `rag-engineering` e `spring-ai` sempre; `flyway-migrations`, `privacy-lgpd`, `application-security`, `resilience` e `integration-testing` conforme a etapa.
+- **Entrega:** métricas antes × depois com o tamanho do conjunto, o que foi testado e descartado e os tipos de pergunta que ainda falham.
+- **Regras:** não coda sem o desenho aprovado, não gasta com embedding ou avaliação sem aval e não declara melhoria sem número.
+
 ---
 
 ## Skills
 
-101 skills em 12 grupos. A lista completa, com descrição e exemplo de prompt de cada uma, está no [guia de referência](docs/guide.md#catálogo-de-skills).
+102 skills em 12 grupos. A lista completa, com descrição e exemplo de prompt de cada uma, está no [guia de referência](docs/guide.md#catálogo-de-skills).
 
 | Grupo | Skills |
 |---|---|
@@ -298,7 +316,7 @@ flowchart LR
 | **API** (5) | `api-design`, `pagination`, `hateoas`, `api-versioning`, `swagger-advanced` |
 | **Arquivos e e-mail** (4) | `file-upload-download`, `file-import-export`, `pdf-reports`, `email` |
 | **Especificação, segurança e design** (6) | `design-docs`, `application-security`, `threat-modeling`, `solid`, `cognitive-complexity`, `design-patterns` |
-| **Java, Kubernetes e AWS** (17) | `authentication`, `testing`, `caching`, `redis`, `java-modern-features`, `concurrency`, `jvm-performance`, `spring-ai`, `observability`, `reliability-engineering`, `docker-and-docker-compose`, `kubernetes`, `helm-charts`, `aws-eks`, `aws-rds-secrets-manager`, `aws-s3-sqs`, `github-actions-aws` |
+| **Java, Kubernetes e AWS** (18) | `authentication`, `testing`, `caching`, `redis`, `java-modern-features`, `concurrency`, `jvm-performance`, `spring-ai`, `rag-engineering`, `observability`, `reliability-engineering`, `docker-and-docker-compose`, `kubernetes`, `helm-charts`, `aws-eks`, `aws-rds-secrets-manager`, `aws-s3-sqs`, `github-actions-aws` |
 | **Mensageria** (6) | `messaging`, `kafka`, `rabbitmq`, `activemq-artemis`, `aws-sns-sqs`, `transactional-outbox` |
 | **AWS** (13) | `aws-sdk-java`, `localstack`, `aws-dynamodb`, `aws-keyspaces`, `aws-lambda`, `aws-ecs-fargate`, `aws-cognito`, `aws-parameter-store`, `aws-ses`, `aws-eventbridge`, `aws-observability`, `aws-terraform`, `aws-architecture-diagram` |
 | **CI/CD e GitOps** (3) | `github-actions`, `github-actions-cloud`, `argocd` |
@@ -313,7 +331,7 @@ Qualquer skill pode ser chamada diretamente: `/squads:<nome>` (ex.: `/squads:des
 
 ## Outras ferramentas: Gemini CLI, Codex, GitHub Copilot e qualquer LLM
 
-As skills seguem o formato aberto [Agent Skills](https://agentskills.io/specification), que Gemini CLI, Codex e GitHub Copilot leem de `.agents/skills/`. Os 8 agents são gerados no formato de cada ferramenta (`scripts/portable.py`), e o arquivo de contexto (`GEMINI.md`, `AGENTS.md`, `.github/copilot-instructions.md`) faz o papel do `CLAUDE.md`.
+As skills seguem o formato aberto [Agent Skills](https://agentskills.io/specification), que Gemini CLI, Codex e GitHub Copilot leem de `.agents/skills/`. Os 9 agents são gerados no formato de cada ferramenta (`scripts/portable.py`), e o arquivo de contexto (`GEMINI.md`, `AGENTS.md`, `.github/copilot-instructions.md`) faz o papel do `CLAUDE.md`.
 
 | Ferramenta | Como instalar | Agents |
 |---|---|---|
@@ -348,9 +366,9 @@ agents-skills-java-spring/
 │   └── guard-edits.sh          # migration versionada, workflow, segredo, @Disabled, piso do JaCoCo
 ├── gemini-extension.json       # extensão do Gemini CLI (skills/ + commands/ + GEMINI.md)
 ├── GEMINI.md                   # contexto da extensão (gerado)
-├── commands/squads/            # os 8 agents como comandos do Gemini CLI (gerados)
+├── commands/squads/            # os 9 agents como comandos do Gemini CLI (gerados)
 ├── portable/                   # agents e contexto para Codex, Copilot e LLMs genéricos (gerados) + README
-├── agents/                     # 8 agents, um por pasta (<nome>/<nome>.md)
+├── agents/                     # 9 agents, um por pasta (<nome>/<nome>.md)
 │   ├── orchestrator/orchestrator.md
 │   ├── product-manager/product-manager.md
 │   ├── architect/architect.md
@@ -358,8 +376,9 @@ agents-skills-java-spring/
 │   ├── developer/developer.md
 │   ├── qa/qa.md
 │   ├── code-reviewer/code-reviewer.md
-│   └── sre/sre.md
-├── skills/                     # 101 skills (<nome>/SKILL.md)
+│   ├── sre/sre.md
+│   └── rag-engineer/rag-engineer.md
+├── skills/                     # 102 skills (<nome>/SKILL.md)
 ├── prompts/                    # prompts reutilizáveis por fluxo (feature, bug, revisão, ADR…)
 ├── docs/
 │   └── guide.md                # guia de referência
